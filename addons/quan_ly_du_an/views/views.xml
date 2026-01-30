@@ -1,0 +1,65 @@
+<odoo>
+  <data>
+    <record id="view_congviec_tree" model="ir.ui.view">
+        <field name="name">quanly.congviec.tree</field>
+        <field name="model">quanly.congviec</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="duan_id"/> <field name="deadline"/>
+                <field name="trang_thai"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_duan_form" model="ir.ui.view">
+        <field name="name">quanly.duan.form</field>
+        <field name="model">quanly.duan</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="start_date"/>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                    </group>
+                    
+                    <notebook>
+                        <page string="Công việc chi tiết">
+                            <field name="congviec_ids">
+                                <tree editable="bottom">
+                                    <field name="name"/>
+                                    <field name="deadline"/>
+                                    <field name="trang_thai"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_quanly_duan" model="ir.actions.act_window">
+        <field name="name">Dự án</field>
+        <field name="res_model">quanly.duan</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_quanly_congviec" model="ir.actions.act_window">
+        <field name="name">Công việc</field>
+        <field name="res_model">quanly.congviec</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_root_quanly" name="Hệ thống Quản lý"/>
+    
+    <menuitem id="menu_duan" name="Dự án" parent="menu_root_quanly" 
+              action="action_quanly_duan"/>
+              
+    <menuitem id="menu_congviec" name="Công việc" parent="menu_root_quanly" 
+              action="action_quanly_congviec"/>
+  </data>
+</odoo>

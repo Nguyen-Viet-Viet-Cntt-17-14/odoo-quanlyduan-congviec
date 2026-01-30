@@ -1,42 +1,53 @@
 version: '3.5'
 
 services:
-  postgres-odoo-base-15-01:
-    container_name: postgres_odoo-base-15-01
-    image: postgres:10-alpine
+  # 1. Dịch vụ Database (Đã sửa lại volume)
+  postgres-odoo:
+    container_name: postgres_odoo_container
+    image: postgres:15  # Nên dùng bản 13-15 cho ổn định, bản 10 hơi cũ
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-postgres}
-      POSTGRES_USER: ${POSTGRES_USER:-odoo}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-odoo}
-      PGDATA: /data/postgres
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+      PGDATA: /var/lib/postgresql/data/pgdata
     volumes:
-       - /home/ttdn/ttdn_k15/database_ttdn/cntt15_01_db/_data:/data/postgres
+       # Sử dụng named volume thay vì đường dẫn cứng để tránh lỗi trên Windows
+       - odoo_db_data:/var/lib/postgresql/data
     ports:
-      - "5431:5432"
-    # networks:
-    #   - postgres
-    # restart: unless-stopped
+      - "5431:5432" # Máy ngoài vào cổng 5431, bên trong là 5432
+    restart: unless-stopped
 
-  # pgadmin:
-  #   container_name: pgadmin_container
-  #   image: dpage/pgadmin4
-  #   environment:
-  #     PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-pgadmin4@pgadmin.org}
-  #     PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-admin}
-  #     PGADMIN_CONFIG_SERVER_MODE: 'False'
-  #   volumes:
-  #      - pgadmin:/root/.pgadmin
+  # 2. Dịch vụ pgAdmin4 (Đã bật lại)
+  pgadmin:
+    container_name: pgadmin_container
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    volumes:
+       - pgadmin_data:/var/lib/pgadmin
+    ports:
+       - "5050:80"
+    depends_on:
+       - postgres-odoo
+    restart: unless-stopped
 
-  #   ports:
-  #     - "${PGADMIN_PORT:-5050}:80"
-  #   networks:
-  #     - postgres
-  #   restart: unless-stopped
+  # 3. Dịch vụ Odoo (Code của bạn)
+  odoo-app:
+    container_name: odoo_app_container
+    build: .  # Build từ Dockerfile ở thư mục hiện tại
+    depends_on:
+      - postgres-odoo
+    ports:
+      - "8069:8069"
+    volumes:
+      - .:/app # Mount code hiện tại vào docker để sửa code là nhận ngay
+    environment:
+      - HOST=postgres-odoo
+      - USER=odoo
+      - PASSWORD=odoo
+    restart: unless-stopped
 
-#networks:
-#  postgres:
-#    driver: bridge
-
-#volumes:
-#    postgres:
-#    pgadmin:
+volumes:
+  odoo_db_data:
+  pgadmin_data:

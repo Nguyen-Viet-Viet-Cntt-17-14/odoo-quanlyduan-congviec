@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_quanly_duan,access_quanly_duan,model_quanly_duan,base.group_user,1,1,1,1
+access_quanly_congviec,access_quanly_congviec,model_quanly_congviec,base.group_user,1,1,1,1
